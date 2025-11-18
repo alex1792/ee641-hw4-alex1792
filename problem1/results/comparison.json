@@ -1,0 +1,8 @@
+{
+  "vi_iterations": 59,
+  "qi_iterations": 60,
+  "policy_match": false,
+  "max_value_diff": 8.465398896917442e-05,
+  "gamma": 0.95,
+  "epsilon": 0.0001
+}
