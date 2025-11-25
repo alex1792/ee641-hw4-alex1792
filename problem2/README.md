@@ -26,7 +26,7 @@ problem2/
 ## Training
 
 ```bash
-python train.py --num-episodes 5000 --batch-size 32 --lr 1e-3
+python train.py --num_episodes 5000 --batch_size 32 --lr 1e-3
 ```
 
 **Options:**

@@ -52,9 +52,12 @@ class ReplayBuffer:
             done: Whether episode terminated
         """
         # TODO: Create transition tuple
+        transition = (state_A, state_B, action_A, action_B, comm_A, comm_B, reward, next_state_A, next_state_B, done)
+        
         # TODO: Add to buffer (automatic removal of oldest if at capacity)
+        self.buffer.append(transition)
 
-        raise NotImplementedError
+        # raise NotImplementedError
 
     def sample(self, batch_size: int) -> Tuple:
         """
@@ -67,11 +70,23 @@ class ReplayBuffer:
             Batch of transitions as separate arrays for each component
         """
         # TODO: Sample batch_size transitions randomly
-        # TODO: Separate components into individual arrays
-        # TODO: Convert to appropriate numpy arrays
-        # TODO: Return tuple of arrays
+        indices = np.random.choice(len(self.buffer), size=batch_size, replace=False)
+        batch = [self.buffer[idx] for idx in indices]
 
-        raise NotImplementedError
+        # TODO: Separate components into individual arrays
+        state_A_batch = np.array([t[0] for t in batch], dtype=np.float32)
+        state_B_batch = np.array([t[1] for t in batch], dtype=np.float32)
+        action_A_batch = np.array([t[2] for t in batch], dtype=np.int64)
+        action_B_batch = np.array([t[3] for t in batch], dtype=np.int64)
+        comm_A_batch = np.array([t[4] for t in batch], dtype=np.float32)
+        comm_B_batch = np.array([t[5] for t in batch], dtype=np.float32)
+        reward_batch = np.array([t[6] for t in batch], dtype=np.float32)
+        next_state_A_batch = np.array([t[7] for t in batch], dtype=np.float32)
+        next_state_B_batch = np.array([t[8] for t in batch], dtype=np.float32)
+        done_batch = np.array([t[9] for t in batch], dtype=np.bool_)
+
+        return (state_A_batch, state_B_batch, action_A_batch, action_B_batch, comm_A_batch, comm_B_batch, reward_batch, next_state_A_batch, next_state_B_batch, done_batch)
+        # raise NotImplementedError
 
     def __len__(self) -> int:
         """
@@ -111,21 +126,85 @@ class PrioritizedReplayBuffer:
         self.frame = 1
 
         # TODO: Initialize data storage
+        self.buffer = []
+        self.priorities = np.zeros(capacity, dtype=np.float32)
+        self.max_priority = 1.0
+        self.position = 0
+        
         # TODO: Initialize priority tree (sum-tree or similar)
+        # Use a simple array-based approach for sum-tree
+        self.tree_size = 1
+        while self.tree_size < capacity:
+            self.tree_size *= 2
+        self.sum_tree = np.zeros(2 * self.tree_size - 1, dtype=np.float32)
+        
         # TODO: Set random seed if provided
+        if seed is not None:
+            random.seed(seed)
+            np.random.seed(seed)
 
-        raise NotImplementedError
 
-    def push(self, *args, **kwargs) -> None:
+        # raise NotImplementedError
+
+    def push(self, state_A: np.ndarray, state_B: np.ndarray,
+             action_A: int, action_B: int,
+             comm_A: float, comm_B: float,
+             reward: float,
+             next_state_A: np.ndarray, next_state_B: np.ndarray,
+             done: bool) -> None:
         """
         Store transition with maximum priority.
 
         New transitions get maximum priority to ensure they're sampled at least once.
         """
         # TODO: Store transition
+        transition = (state_A, state_B, action_A, action_B, comm_A, comm_B,
+                     reward, next_state_A, next_state_B, done)
+        
+        if len(self.buffer) < self.capacity:
+            self.buffer.append(transition)
+        else:
+            self.buffer[self.position] = transition
+        
         # TODO: Assign maximum priority to new transition
+        priority = self.max_priority
+        self._update_priority(self.position, priority)
+        self.position = (self.position + 1) % self.capacity
+    #   raise NotImplementedError
 
-        raise NotImplementedError
+    def _update_priority(self, idx: int, priority: float) -> None:
+        """Update priority in sum tree."""
+        priority = max(priority, 1e-6)  # Avoid zero priority
+        tree_idx = idx + self.tree_size - 1
+        change = priority - self.sum_tree[tree_idx]
+        self.sum_tree[tree_idx] = priority
+        self.priorities[idx] = priority
+        
+        # Propagate change up the tree
+        while tree_idx != 0:
+            tree_idx = (tree_idx - 1) // 2
+            self.sum_tree[tree_idx] += change
+
+    def _sample_idx(self) -> int:
+        """Sample index based on priorities."""
+        if len(self.buffer) == 0:
+            return 0
+        
+        value = np.random.random() * self.sum_tree[0]
+        idx = 0
+        
+        while idx < self.tree_size - 1:
+            left = 2 * idx + 1
+            if value <= self.sum_tree[left]:
+                idx = left
+            else:
+                value -= self.sum_tree[left]
+                idx = left + 1
+        
+        sampled_idx = idx - (self.tree_size - 1)
+        
+        # Ensure index is within valid range
+        return max(0, min(sampled_idx, len(self.buffer) - 1))
 
     def sample(self, batch_size: int) -> Tuple:
         """
@@ -137,11 +216,49 @@ class PrioritizedReplayBuffer:
             indices: Indices for updating priorities
         """
         # TODO: Update beta based on schedule
+        self.beta = min(1.0, self.beta_start + (1.0 - self.beta_start) * 
+                       (self.frame / self.beta_steps))
+        self.frame += 1
+        
         # TODO: Sample transitions based on priorities
-        # TODO: Calculate importance sampling weights
+        indices = []
+        weights = []
+        
+        for _ in range(batch_size):
+            idx = self._sample_idx()
+            indices.append(idx)
+            
+            # Calculate importance sampling weight
+            priority = self.priorities[idx]
+            prob = priority / (self.sum_tree[0] + 1e-6)
+            weight = (len(self.buffer) * prob) ** (-self.beta)
+            weights.append(weight)
+        
+        # Normalize weights
+        weights = np.array(weights, dtype=np.float32)
+        weights = weights / (weights.max() + 1e-6)
+        
+        # Get transitions
+        batch = [self.buffer[idx] for idx in indices]
+        
+        # Separate components into individual arrays
+        state_A_batch = np.array([t[0] for t in batch], dtype=np.float32)
+        state_B_batch = np.array([t[1] for t in batch], dtype=np.float32)
+        action_A_batch = np.array([t[2] for t in batch], dtype=np.int64)
+        action_B_batch = np.array([t[3] for t in batch], dtype=np.int64)
+        comm_A_batch = np.array([t[4] for t in batch], dtype=np.float32)
+        comm_B_batch = np.array([t[5] for t in batch], dtype=np.float32)
+        reward_batch = np.array([t[6] for t in batch], dtype=np.float32)
+        next_state_A_batch = np.array([t[7] for t in batch], dtype=np.float32)
+        next_state_B_batch = np.array([t[8] for t in batch], dtype=np.float32)
+        done_batch = np.array([t[9] for t in batch], dtype=np.bool_)
+        
+        transitions = (state_A_batch, state_B_batch, action_A_batch, action_B_batch,
+                      comm_A_batch, comm_B_batch, reward_batch,
+                      next_state_A_batch, next_state_B_batch, done_batch)
+        
         # TODO: Return transitions, weights, and indices
-
-        raise NotImplementedError
+        return transitions, weights, indices
 
     def update_priorities(self, indices: List[int], priorities: np.ndarray) -> None:
         """
@@ -153,5 +270,12 @@ class PrioritizedReplayBuffer:
         """
         # TODO: Update priorities for given indices
         # TODO: Apply alpha exponent for prioritization
-
-        raise NotImplementedError
+        for idx, priority in zip(indices, priorities):
+            # Apply alpha exponent
+            priority_alpha = (abs(priority) + 1e-6) ** self.alpha
+            self._update_priority(idx, priority_alpha)
+            self.max_priority = max(self.max_priority, priority_alpha)
+    
+    def __len__(self) -> int:
+        """Get current size of buffer."""
+        return len(self.buffer)

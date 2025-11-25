@@ -1,0 +1,125 @@
+{
+  "performance": {
+    "num_episodes": 100,
+    "success_rate": 0.05,
+    "avg_reward": 21.330000000000005,
+    "avg_episode_length": 47.74,
+    "std_episode_length": 9.866731981765797,
+    "avg_success_length": 50.0,
+    "efficiency": 0.001
+  },
+  "communication": {
+    "mean_A": 0.3625485788664052,
+    "mean_B": 0.5203444512396896,
+    "std_A": 0.07010703511599564,
+    "std_B": 0.0556382701324781,
+    "min_A": 0.255850613117218,
+    "max_A": 0.5536150932312012,
+    "min_B": 0.291858971118927,
+    "max_B": 0.6572007536888123,
+    "correlation": -0.07748505683304915
+  },
+  "generalization": {
+    "num_configs": 10,
+    "avg_success_rate": 0.045000000000000005,
+    "std_success_rate": 0.034999999999999996,
+    "avg_reward": 23.308500000000002,
+    "per_config_results": [
+      {
+        "num_episodes": 20,
+        "success_rate": 0.0,
+        "avg_reward": 14.110000000000003,
+        "avg_episode_length": 50.0,
+        "std_episode_length": 0.0,
+        "avg_success_length": 0.0,
+        "efficiency": 0.0
+      },
+      {
+        "num_episodes": 20,
+        "success_rate": 0.1,
+        "avg_reward": 16.32,
+        "avg_episode_length": 45.35,
+        "std_episode_length": 13.95806218642115,
+        "avg_success_length": 50.0,
+        "efficiency": 0.002
+      },
+      {
+        "num_episodes": 20,
+        "success_rate": 0.05,
+        "avg_reward": 16.080000000000002,
+        "avg_episode_length": 47.95,
+        "std_episode_length": 8.935742834258383,
+        "avg_success_length": 50.0,
+        "efficiency": 0.001
+      },
+      {
+        "num_episodes": 20,
+        "success_rate": 0.05,
+        "avg_reward": 36.550000000000004,
+        "avg_episode_length": 48.0,
+        "std_episode_length": 8.717797887081348,
+        "avg_success_length": 50.0,
+        "efficiency": 0.001
+      },
+      {
+        "num_episodes": 20,
+        "success_rate": 0.0,
+        "avg_reward": 31.855,
+        "avg_episode_length": 50.0,
+        "std_episode_length": 0.0,
+        "avg_success_length": 0.0,
+        "efficiency": 0.0
+      },
+      {
+        "num_episodes": 20,
+        "success_rate": 0.05,
+        "avg_reward": 14.410000000000002,
+        "avg_episode_length": 47.85,
+        "std_episode_length": 9.371632728612447,
+        "avg_success_length": 50.0,
+        "efficiency": 0.001
+      },
+      {
+        "num_episodes": 20,
+        "success_rate": 0.05,
+        "avg_reward": 25.555,
+        "avg_episode_length": 47.7,
+        "std_episode_length": 10.02546757014355,
+        "avg_success_length": 50.0,
+        "efficiency": 0.001
+      },
+      {
+        "num_episodes": 20,
+        "success_rate": 0.0,
+        "avg_reward": 28.285000000000004,
+        "avg_episode_length": 50.0,
+        "std_episode_length": 0.0,
+        "avg_success_length": 0.0,
+        "efficiency": 0.0
+      },
+      {
+        "num_episodes": 20,
+        "success_rate": 0.05,
+        "avg_reward": 33.39999999999999,
+        "avg_episode_length": 48.0,
+        "std_episode_length": 8.717797887081348,
+        "avg_success_length": 10.0,
+        "efficiency": 0.005
+      },
+      {
+        "num_episodes": 20,
+        "success_rate": 0.1,
+        "avg_reward": 16.52,
+        "avg_episode_length": 45.45,
+        "std_episode_length": 13.672874606314503,
+        "avg_success_length": 50.0,
+        "efficiency": 0.002
+      }
+    ]
+  },
+  "summary": {
+    "success_rate": 0.05,
+    "avg_reward": 21.330000000000005,
+    "efficiency": 0.001
+  }
+}
